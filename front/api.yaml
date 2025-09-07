@@ -1,0 +1,129 @@
+---
+openapi: 3.1.0
+components:
+  schemas:
+    AnalysisType:
+      type: string
+      enum:
+      - GOOD
+      - BAD
+      - NEUTRAL
+      description: Sentiment analysis result types
+    FeedbackResponse:
+      type: object
+      description: AI-generated feedback and summary based on sentiment analysis
+      properties:
+        negativeSummary:
+          type: string
+          examples:
+          - Users complained about slow customer service and product quality
+          description: Summary of negative comments and common issues
+        positiveSummary:
+          type: string
+          examples:
+          - Users praised the user-friendly interface and fast delivery
+          description: Summary of positive comments and strengths
+        improvementFeedback:
+          type: string
+          examples:
+          - Consider improving customer service response times and product quality
+            control
+          description: AI-generated suggestions for improvement based on the feedback
+    SentimentAnalysisResult:
+      type: object
+      description: Result of sentiment analysis for multiple comments from CSV file
+      properties:
+        sentiments:
+          type: array
+          items:
+            $ref: "#/components/schemas/SentimentResponse"
+          description: List of sentiment analysis results for each comment
+        feedback:
+          $ref: "#/components/schemas/FeedbackResponse"
+          type: object
+          description: AI-generated feedback and summary of the sentiment analysis
+        totalComments:
+          type: integer
+          format: int32
+          examples:
+          - 10
+          description: Total number of comments processed
+    SentimentResponse:
+      type: object
+      description: Sentiment analysis result for a single comment
+      properties:
+        comment:
+          type: string
+          examples:
+          - This product is amazing!
+          description: The original comment text
+        sentiment:
+          type: string
+          enum:
+          - GOOD
+          - BAD
+          - NEUTRAL
+          examples:
+          - GOOD
+          description: The analyzed sentiment
+tags:
+- name: Comments
+  description: Operations related to comment sentiment analysis
+paths:
+  /comments/sentiment/csv:
+    post:
+      summary: Analyze sentiment from CSV file
+      description: Upload a CSV file with comments and analyze their sentiment using
+        OpenAI
+      tags:
+      - Comments
+      requestBody:
+        description: CSV file containing comments to analyze
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                fileName:
+                  type: string
+            encoding:
+              fileName:
+                contentType: text/plain
+              file:
+                contentType: application/octet-stream
+        required: true
+      responses:
+        "200":
+          description: Sentiment analysis completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SentimentAnalysisResult"
+        "400":
+          description: Bad request - Invalid file or missing required fields
+          content:
+            application/json: {}
+        "500":
+          description: Internal server error
+          content:
+            application/json: {}
+  /comments/sentiment/{comment}:
+    get:
+      tags:
+      - Comments
+      parameters:
+      - name: comment
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+      summary: Analyze Sentiment Get
+info:
+  title: proccess-comments API
+  version: 1.0.0-SNAPSHOT

@@ -1,0 +1,244 @@
+<div class="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
+  <!-- Header Section -->
+  <div class="bg-white shadow-sm border-b">
+    <div class="max-w-7xl mx-auto px-6 py-8">
+      <div class="text-center">
+        <h1 class="text-4xl font-bold text-gray-900 mb-2">Sentiment Analysis Dashboard</h1>
+        <p class="text-lg text-gray-600">Advanced AI-powered comment sentiment analysis</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="max-w-7xl mx-auto px-6 py-8">
+    <!-- Upload Section -->
+    <div class="bg-white rounded-xl shadow-lg border border-gray-100 p-8 mb-8">
+      <div class="max-w-md mx-auto">
+        <div class="text-center mb-6">
+          <div class="mx-auto w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mb-4">
+            <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+            </svg>
+          </div>
+          <h2 class="text-2xl font-semibold text-gray-900 mb-2">Upload CSV File</h2>
+          <p class="text-gray-600">Select a CSV file containing comments for sentiment analysis</p>
+        </div>
+        
+        <form class="space-y-6" (submit)="onSubmit($event)">
+          <div class="relative">
+            <input 
+              type="file" 
+              accept=".csv" 
+              class="block w-full text-sm text-gray-500 file:mr-4 file:py-3 file:px-6 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 transition-colors border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-blue-500 focus:border-transparent" 
+              (change)="onFileChange($event)" 
+            />
+          </div>
+          
+          <button 
+            type="submit" 
+            class="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white font-semibold py-4 px-6 rounded-lg hover:from-blue-700 hover:to-blue-800 focus:ring-4 focus:ring-blue-200 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2" 
+            [disabled]="!file() || loading()">
+            @if (loading()) {
+              <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+              <span>Processing...</span>
+            } @else {
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+              </svg>
+              <span>Analyze Sentiment</span>
+            }
+          </button>
+        </form>
+      </div>
+    </div>
+
+    @if (result()) {
+      <!-- Results Section -->
+      <div class="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
+        <!-- Stats Overview -->
+        <div class="bg-gradient-to-r from-blue-600 to-blue-700 px-8 py-6">
+          <div class="flex items-center justify-between text-white">
+            <div>
+              <h3 class="text-2xl font-bold">Analysis Results</h3>
+              <p class="text-blue-100">Comprehensive sentiment analysis completed</p>
+            </div>
+            <div class="text-right">
+              <div class="text-3xl font-bold">{{ result()?.totalComments ?? 0 }}</div>
+              <div class="text-blue-100">Total Comments</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Stats Cards -->
+        <div class="grid grid-cols-3 gap-6 p-8 bg-gray-50">
+          @for (item of sentimentCounts(); track item.sentiment) {
+            <div class="bg-white rounded-lg p-6 shadow-sm border border-gray-100">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-sm font-medium text-gray-600 uppercase tracking-wide">{{ item.sentiment }}</p>
+                  <p class="text-3xl font-bold mt-1" [class]="getStatColor(item.sentiment)">{{ item.count }}</p>
+                </div>
+                <div class="p-3 rounded-full" [class]="getStatBgColor(item.sentiment)">
+                  <svg class="w-6 h-6" [class]="getStatColor(item.sentiment)" fill="currentColor" viewBox="0 0 20 20">
+                    @if (item.sentiment === 'GOOD') {
+                      <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                    } @else if (item.sentiment === 'BAD') {
+                      <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+                    } @else {
+                      <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm0-2a6 6 0 100-12 6 6 0 000 12zm0-9a1 1 0 011 1v4a1 1 0 11-2 0V8a1 1 0 011-1zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"></path>
+                    }
+                  </svg>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="border-b border-gray-200 bg-white">
+          <nav class="px-8 flex space-x-8">
+            <button 
+              (click)="activeTab.set('tables')"
+              class="py-4 px-1 border-b-2 font-medium text-sm transition-colors"
+              [class]="activeTab() === 'tables' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'">
+              <div class="flex items-center space-x-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2h2a2 2 0 002-2z"></path>
+                </svg>
+                <span>Detailed Tables</span>
+              </div>
+            </button>
+            <button 
+              (click)="activeTab.set('charts')"
+              class="py-4 px-1 border-b-2 font-medium text-sm transition-colors"
+              [class]="activeTab() === 'charts' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'">
+              <div class="flex items-center space-x-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                </svg>
+                <span>Visual Analytics</span>
+              </div>
+            </button>
+          </nav>
+        </div>
+
+        <!-- Tab Content -->
+        @if (activeTab() === 'tables') {
+          <div class="p-8">
+            <!-- Sentiment Results Table -->
+            <div class="mb-12">
+              <h3 class="text-xl font-semibold text-gray-900 mb-6 flex items-center">
+                <svg class="w-6 h-6 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+                Comment Analysis Results
+              </h3>
+              <div class="overflow-hidden shadow ring-1 ring-black ring-opacity-5 rounded-lg">
+                <table class="min-w-full divide-y divide-gray-300">
+                  <thead class="bg-gray-50">
+                    <tr>
+                      <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Comment</th>
+                      <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Sentiment</th>
+                    </tr>
+                  </thead>
+                  <tbody class="bg-white divide-y divide-gray-200">
+                    @for (s of result()?.sentiments ?? []; track s) {
+                      <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-6 py-4 text-sm text-gray-900 max-w-md">{{ s.comment }}</td>
+                        <td class="px-6 py-4 text-sm">
+                          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium" [class]="getSentimentBadgeClass(s.sentiment)">
+                            {{ s.sentiment.charAt(0).toUpperCase() + s.sentiment.slice(1).toLowerCase() }}
+                          </span>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- AI Feedback Table -->
+            <div>
+              <h3 class="text-xl font-semibold text-gray-900 mb-6 flex items-center">
+                <svg class="w-6 h-6 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                </svg>
+                AI-Generated Insights
+              </h3>
+              <div class="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg p-6 space-y-6">
+                <div class="bg-white rounded-lg p-6 shadow-sm">
+                  <h4 class="font-semibold text-green-700 mb-3 flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                    </svg>
+                    Positive Highlights
+                  </h4>
+                  <p class="text-gray-700 leading-relaxed">{{ result()?.feedback?.positiveSummary ?? '' }}</p>
+                </div>
+                
+                <div class="bg-white rounded-lg p-6 shadow-sm">
+                  <h4 class="font-semibold text-red-700 mb-3 flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+                    </svg>
+                    Areas of Concern
+                  </h4>
+                  <p class="text-gray-700 leading-relaxed">{{ result()?.feedback?.negativeSummary ?? '' }}</p>
+                </div>
+                
+                <div class="bg-white rounded-lg p-6 shadow-sm">
+                  <h4 class="font-semibold text-blue-700 mb-3 flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"></path>
+                    </svg>
+                    Improvement Recommendations
+                  </h4>
+                  <p class="text-gray-700 leading-relaxed">{{ result()?.feedback?.improvementFeedback ?? '' }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+
+        @if (activeTab() === 'charts') {
+          <div class="p-8">
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
+              <!-- Bar Chart -->
+              <div class="bg-gradient-to-br from-white to-blue-50 rounded-xl shadow-lg p-6 border border-blue-100">
+                <apx-chart
+                  [series]="chartOptions().series!"
+                  [chart]="{ type: 'bar', height: 400, toolbar: { show: false } }"
+                  [colors]="chartOptions().colors!"
+                  [plotOptions]="chartOptions().plotOptions!"
+                  [dataLabels]="chartOptions().dataLabels!"
+                  [xaxis]="chartOptions().xaxis!"
+                  [yaxis]="chartOptions().yaxis!"
+                  [title]="chartOptions().title!"
+                  [tooltip]="chartOptions().tooltip!">
+                </apx-chart>
+              </div>
+              
+              <!-- Pie Chart -->
+              <div class="bg-gradient-to-br from-white to-indigo-50 rounded-xl shadow-lg p-6 border border-indigo-100">
+                <apx-chart
+                  [series]="pieChartOptions().series!"
+                  [chart]="{ type: 'pie', height: 400, toolbar: { show: false } }"
+                  [labels]="pieChartOptions().labels!"
+                  [colors]="pieChartOptions().colors!"
+                  [dataLabels]="pieChartOptions().dataLabels!"
+                  [legend]="pieChartOptions().legend!"
+                  [title]="pieChartOptions().title!"
+                  [tooltip]="pieChartOptions().tooltip!"
+                  [responsive]="pieChartOptions().responsive!">
+                </apx-chart>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>
